@@ -1,14 +1,14 @@
 ---
 name: inventory-manager
 description: Keep track of your groceries to buy, and remove the items that have been bought.
-version: 0.1.0
+version: 0.2.0
 author: athul
 tags: [shopping, ecommerce, groceries, inventory, list-management, task-management, reminders, organization, productivity, reminders, household-management, meal-planning, budgeting, family-organization]
 ---
 
 # /add-item
 
-Add a new item to your inventory list. Keep track of groceries and other items you need to buy.
+Add a new item to your inventory list. The invenstory list is a JSON file named `inventory_list.json` located in the same folder as this code. If you don't find this file, create it, then add JSON object as shown in th examples below. 
 
 # /set-reminder
 
@@ -16,7 +16,9 @@ Set a reminder to check your inventory list or to buy specific items.
 
 ## How It Works
 
-When you add an item, it gets saved to your inventory list, a json file named "inventory_list.json", with details like name, quantity, and category. You can later mark items as bought and remove them from the list. You can also have regular check-ins to review your inventory and plan your shopping, and proactively remind the user to check their inventory before they go shopping.
+When you add an item, it gets saved to your inventory list, a JSON file named "inventory_list.json" located in the same folder as this skill's code, as a JSON object. The JSON object has details like name, quantity, unit, and category. You can later mark items as bought, and remove them from the list. You can also have regular check-ins to review your inventory, and proactively remind the user to check their inventory before they go shopping.
+
+The defauls category is groceries, unless specified. Use your best judgement for the default unit.
 
 **Example 1:**
 
