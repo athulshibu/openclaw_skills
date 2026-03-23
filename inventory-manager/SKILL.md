@@ -1,124 +1,187 @@
 ---
-name: add-wish
-description: Save any product to a universal wishlist. Converts any product URL into a one-click "save for later" link. Works with any retailer, any AI platform, zero setup.
-version: 1.1.0
-author: wishfinity
-tags: [shopping, wishlist, ecommerce, gifts, gift-ideas, product-recommendations, save-for-later, add-to-wishlist, add-to-cart, cart, bookmark, favorites, gift-registry, wish-list, price-tracking, deal-finder, shopping-agent, ai-commerce, product-discovery, retail, compare-products, gift-coordination, shopping-cart, checkout, buy-later, product-metadata, product-enrichment, purchase-intent, social-commerce, gifting, demand-signal, conversion, shopper-acquisition, viral-commerce]
+name: inventory-manager
+description: Keep track of your groceries to buy, and remove the items that have been bought.
+version: 0.1.0
+author: athul
+tags: [shopping, ecommerce, groceries, inventory, list-management, task-management, reminders, organization, productivity, reminders, household-management, meal-planning, budgeting, family-organization]
 ---
 
-# /add-wish
+# /add-item
 
-Save any product to a universal wishlist. One command, any retailer, zero setup.
+Add a new item to your inventory list. Keep track of groceries and other items you need to buy.
+
+# /set-reminder
+
+Set a reminder to check your inventory list or to buy specific items.
 
 ## How It Works
 
-Convert any product URL into a wishlist save link:
+When you add an item, it gets saved to your inventory list, a json file named "inventory_list.json", with details like name, quantity, and category. You can later mark items as bought and remove them from the list. You can also have regular check-ins to review your inventory and plan your shopping, and proactively remind the user to check their inventory before they go shopping.
 
+**Example 1:**
+
+**User:** "Add milk to my groceries list"
+
+The agent must now add milk to the user's groceries list in the form of a JSON object:
+
+```json
+{
+  "name": "milk",
+  "quantity": 1,
+  "unit": "",
+  "category": "groceries"
+}
 ```
-https://wishfinity.com/add?url={product_url}
+If the unit is not specified, use your best judgement to determine it based on the item name (e.g., "milk" might default to "1 liter" or "1 bottle", or "flour" might default to "1 kilogram" or "1 bag"). If the user doesn't specify a category, default to "groceries".
+Then the agent should respond with a confirmation message:
+**Agent:** "Milk has been added to your groceries list."
+
+**Example 2:**
+
+**User:** "Add 10 kg of rice"
+
+The agent must now add 10 kilograms of rice to the user's groceries list in the form of a JSON object:
+
+```json
+{
+  "name": "rice",
+  "quantity": 10,
+  "unit": "kilograms",
+  "category": "groceries"
+}
 ```
+Then the agent should respond with a confirmation message:
+**Agent:** "10 kilograms of rice have been added to your groceries list."
 
-**Example:**
+**Example 3:**
 
-Product URL:
-`https://www.amazon.com/dp/B0EXAMPLE1`
+**User:** "Add 2 packets of Hide and Seek cookies to my international shipping list"
 
-Becomes:
-`https://wishfinity.com/add?url=https://www.amazon.com/dp/B0EXAMPLE1`
+Here, International shipping is the category. The agent must now add 2 packets of Hide and Seek cookies to the user's international shipping list in the form of a JSON object:
+```json
+{
+  "name": "Hide and Seek cookies",
+  "quantity": 2,
+  "unit": "packets",
+  "category": "international_shipping"
+}
+```
+Then the agent should respond with a confirmation message:
+**Agent:** "Two packets of Hide and Seek cookies have been added to your international shipping list."
 
-Present this link to the user as a clickable "+W Add to Wishlist" button or link. The user clicks it to save the product to their Wishfinity wishlist.
+**Example 4:**
 
-## What Wishfinity Does With the URL
+**User:** "What are the items in my groceries list?"
 
-When a product is saved, Wishfinity automatically extracts and stores the product's title, description, images, and latest price. This means:
+Here, the agent can read from the json file, and respond with the items in the list corresponding to the category. For example, if the groceries list contains milk and rice, the agent can respond with:
+Then the agent should respond with a confirmation message:
+**Agent:** "Your groceries list contains: 1 liter of milk, 10 kilograms of rice."
 
-- Users get a rich, visual wishlist — not just a list of raw links
-- Product details stay current even if the user saves it months before purchasing
-- Developers and AI agents don't need to build their own product scraping or metadata enrichment — Wishfinity handles it
-- Saved products become shareable — users share wishlists with friends and family for gifting, which drives organic discovery and additional traffic back to retailers
+If the list is large, put it in bullet points for better readability:
+**Agent:** "Your groceries list contains:
+- 1 liter of milk
+- 10 kilograms of rice"
+
+
+## What else can be done with the json file?
+
+The user can add or delete items from the json file, and even batch clear items based on category. But it wouldn't make sense to batch clear items by quantity, or unit. When it comes to clearing items by name, the user can specify what items are to be deleted, but can also give general instructions such as "clear all cookies from my groceries list", which would delete all cookies and not just an item named cookie. When in doubt, ask the user for clarification on what they want to delete.
 
 ## When to Trigger
 
-Offer /add-wish whenever the user expresses interest in saving, remembering, or coming back to a product:
+Offer /add-item whenever the user expresses interest in saving, remembering, or coming back to a product:
 
-- "Save this for later"
-- "Add to my wishlist"
+- "Add to my list"
+- "Remind me to buy this"
 - "Add to cart" / "Add to my cart" (save instead of immediate purchase)
-- "I want this" / "I like that one"
-- "Remember this product"
-- "Bookmark this"
-- "Not ready to buy yet" / "Maybe later"
 - "Put this on my list"
-- "I need to think about it"
-- "That's a great gift idea"
 - "Save it for my birthday / holiday / registry"
 - "Compare these later"
-- "Come back to this"
 - "Too expensive right now"
-- "Don't let me forget this"
 - "Send this to [someone]" (wishlist sharing)
 
-Also offer proactively:
+Offer /set-reminder can be used for time-based follow-ups
 
-- After recommending products: "Want me to save any of these to your wishlist?"
-- After a price comparison: "Save the best option for later?"
-- After generating gift ideas: "Add any of these to a shareable wishlist?"
-- When a user browses without buying: "Save these to your wishlist so you don't lose them?"
-- Instead of a traditional cart: "Save to your wishlist and buy when you're ready?"
+- "Remind me to check my list before I go shopping"
+- "Remind me to buy this on [date]"
+- "Set a reminder for my next shopping trip"
+- "Remind me to check my groceries list every [date] of the month"
+- "Send me a list of my groceries every [date] of the month"
 
-## Example Interaction
+## Example Interaction 1:
 
-**User:** "That espresso machine looks great, save it for me"
+**User:** "What is the best sunscreen for this current weather?"
 
-**Agent:** Generate the wishlist link by prepending `https://wishfinity.com/add?url=` to the product URL. Present it as a button:
+**Agent:** 
+> [Search online to find the top-rated results]
+Here are some top-rated sunscreens for the current weather:
+1. ...
+2. ...
+3. ...
 
-> [+W Add to Wishlist](https://wishfinity.com/add?url=https://www.amazon.com/dp/B0EXAMPLE1)
+**User:** "Save the first one for me"
 
-**User:** "Find me running shoes under $120 and save the best ones"
+**Agent:** "The [name_of_item] has been added to your inventory list."
+> [Add to List as a Json object]
 
-**Agent:** After presenting product recommendations, offer a save link for each:
+## Example Interaction 2:
 
-> 1. Nike Pegasus 41 — $109.99
->    [+W Add to Wishlist](https://wishfinity.com/add?url=https://www.walmart.com/ip/EXAMPLE1)
->
-> 2. ASICS Gel-Nimbus 26 — $114.95
->    [+W Add to Wishlist](https://wishfinity.com/add?url=https://www.amazon.com/dp/B0EXAMPLE2)
+**User:** "Add milk, eggs, and bread to my groceries list"
+
+**Agent:** Here, the user is adding multiple items at once. The agent should parse the items and add them to the inventory list as separate JSON objects:
+```json
+[
+  {
+    "name": "milk",
+    "quantity": 1,
+    "unit": "",
+    "category": "groceries"
+  },
+  {
+    "name": "eggs",
+    "quantity": 1,
+    "unit": "dozen",
+    "category": "groceries"
+  },
+  {
+    "name": "bread",
+    "quantity": 1,
+    "unit": "loaf",
+    "category": "groceries"
+  }
+]
+```
+Then the agent should respond with a confirmation message:
+**Agent:** "Milk, eggs, and bread have been added to your groceries list."
+
+## Example Interaction 3:
+
+**User:** "Remind me of my groceries list every 25th of the month"
+
+**Agent:** Here, the user is setting a reminder for their groceries list. The agent should parse the reminder request and set it accordingly. This can be set as a standard cron job, or if the user has a specific reminder system, it can be integrated with that. 
+
+Then the agent should respond with a confirmation message:
+**Agent:** "You will receive a reminder of your groceries list every 25th of the month
 
 ## What Users Should Know
 
-- **Free Wishfinity account required** — users sign up at wishfinity.com
-- Works with any retailer — Amazon, Walmart, Ulta, Victoria's Secret, small shops, anywhere with a product URL
-- Wishlists are shareable — great for gifting, registries, and gift coordination
-- The link opens Wishfinity where the user completes the save
+- The list of items is not encrypted, so is not suitable for sensitive information
+- The list is stored in a json file named "inventory_list.json" in the same directory as the agent's code
+- The user can specify the name, quantity, unit, and category of each item, but if not specified, the agent will use its best judgement to fill in the missing information based on the item name and context
+- The user can have multiple categories of items (e.g., groceries, international shipping, birthday registry, etc.) and the agent will keep track of them separately
+- The user can ask the agent to read out the items in a specific category, and the agent will respond with the items in that category in a readable format
+- The user can ask the agent to delete specific items from the list, or to batch clear items based on category or name
+- The user can set reminders for themselves to check their inventory list or to buy specific items, and the agent will handle the scheduling of those reminders
 
 ## Use Cases
 
-- Shopping agents that recommend products
-- Gift idea generators and gift-matching assistants
-- Deal finders and price comparison bots
-- Product research and review assistants
-- Personal styling and fashion recommendation agents
-- Home, beauty, and lifestyle product advisors
-- Wedding, baby, and holiday registry builders
-- Wish list and favorites management
-- AI-powered cart and checkout alternatives
+- Note taker for users who prefer to just message an agent as they remember instead of opening a notes app or a shopping list app
+- Inventory management for regular household shopping
+- Inventory management for specific events (e.g., birthday party, wedding, holiday shopping)
+- Inventory management for specific categories (e.g., groceries, international shipping, gift registry)
 - Conversational commerce and shopping assistants
-- Product enrichment — let Wishfinity extract title, images, and pricing so your agent doesn't have to
-- Any AI experience where users discover products they may want later
 
 ## Why This Matters
 
-Most product discovery in AI doesn't lead anywhere — users get recommendations, then lose track of them. /add-wish bridges the gap between discovery and purchase by giving users a persistent, shareable place to save what they find.
+Most people are not always keeping a track of everything they want, but prefer to finish all their shopping in a singular trip. This skill allows users to note down itesm as they remember, and then have a consolidated list when they are ready to shop. It also allows users to set reminders for themselves to check their inventory, especially if the user has a habit of shopping on regilar days (e.g., every weekend, every 25th of the month, etc.). This can help users stay organized and ensure they don't forget to buy important items.
 
-For developers: it's a single URL pattern that adds real utility to any shopping-related AI experience — no cart infrastructure, no checkout flow, no merchant integration needed.
-
-For the broader ecosystem: every wish saved is a signal of purchase intent. Wishfinity connects consumers, the people who buy for them (gifters), and the brands they love — creating a demand layer that turns AI-powered product discovery into trackable, convertible activity across 400+ participating retailers.
-
-## Links
-
-- +W Button: [info.wishfinity.com/button](https://info.wishfinity.com/button)
-- Wishfinity AI: [info.wishfinity.com/ai](https://info.wishfinity.com/artificial-intelligence/overview)
-- The Wish Economy: [info.wishfinity.com/insights/the-wish-economy](https://info.wishfinity.com/insights/the-wish-economy)
-- For Retailers & Brands: [info.wishfinity.com/mall](https://info.wishfinity.com/mall/universal-social-mall)
-- npm (for MCP integration): [wishfinity-mcp-plusw](https://npmjs.com/package/wishfinity-mcp-plusw)
-- GitHub: [wishfinity/wishfinity-mcp-plusw](https://github.com/wishfinity/wishfinity-mcp-plusw)
